@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ID-Networkers — Challenge 1: BOLA</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e17;--bg2:#121825;--bg3:#1a2035;
+  --border:#1e293b;--text:#e2e8f0;--text2:#94a3b8;
+  --green:#00ff41;--cyan:#06b6d4;--red:#ef4444;--amber:#f59e0b;
+  --font:'Segoe UI',-apple-system,system-ui,sans-serif;
+  --mono:'JetBrains Mono','Fira Code','Cascadia Code','Courier New',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+/* ── Topbar ── */
+.topbar{display:flex;align-items:center;padding:.9rem 1.5rem;background:var(--bg2);border-bottom:1px solid var(--border);gap:1rem}
+.topbar a{color:var(--cyan);font-size:.85rem;font-weight:600;white-space:nowrap}
+.topbar .title{flex:1;text-align:center;font-weight:700;font-size:1rem;letter-spacing:.5px}
+.topbar .badge{font-size:.65rem;font-weight:700;letter-spacing:1.5px;padding:.25rem .6rem;border-radius:5px;background:rgba(6,182,212,.15);color:var(--cyan);text-transform:uppercase}
+/* ── Layout ── */
+.main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 52px)}
+@media(max-width:860px){.main{grid-template-columns:1fr}}
+/* ── Sidebar ── */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem;overflow-y:auto}
+.section-title{font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2);margin-bottom:.4rem}
+.box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem}
+.box p{color:var(--text2);font-size:.85rem;line-height:1.65}
+.creds{font-family:var(--mono);font-size:.8rem;color:var(--green);user-select:all}
+.hint-btn{display:block;width:100%;margin-top:.4rem;padding:.5rem;font-family:var(--mono);font-size:.78rem;background:var(--bg);border:1px solid var(--border);color:var(--text2);border-radius:6px;cursor:pointer;text-align:left;transition:border-color .2s}
+.hint-btn:hover{border-color:var(--cyan)}
+.hint-btn.revealed{color:var(--amber);border-color:var(--amber)}
+.hint-text{display:none;margin-top:.35rem;padding:.55rem;background:var(--bg);border-radius:6px;font-size:.82rem;color:var(--amber);line-height:1.55}
+/* ── Action Panel ── */
+.panel{padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem;overflow-y:auto}
+.panel h3{font-size:.9rem;font-weight:700}
+/* Forms */
+.form-row{display:flex;gap:.5rem;margin-top:.5rem}
+input[type=text],input[type=password]{flex:1;padding:.55rem .75rem;font-family:var(--mono);font-size:.82rem;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:7px;outline:none;transition:border-color .2s}
+input:focus{border-color:var(--cyan)}
+.btn{padding:.55rem 1.1rem;font-family:var(--mono);font-size:.8rem;font-weight:600;border:none;border-radius:7px;cursor:pointer;transition:background .2s,box-shadow .2s}
+.btn-primary{background:var(--green);color:#000}
+.btn-primary:hover{box-shadow:0 0 14px rgba(0,255,65,.25)}
+.btn-send{background:var(--cyan);color:#000}
+.btn-send:hover{box-shadow:0 0 14px rgba(6,182,212,.3)}
+/* URL bar */
+.url-bar{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.35rem .5rem}
+.method-tag{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--green);background:rgba(0,255,65,.1);padding:.3rem .6rem;border-radius:5px;white-space:nowrap}
+.url-bar input{flex:1;background:transparent;border:none;color:var(--text);font-family:var(--mono);font-size:.82rem;outline:none}
+/* Status */
+.status-msg{font-family:var(--mono);font-size:.8rem;padding:.5rem .75rem;border-radius:7px;margin-top:.4rem}
+.status-ok{background:rgba(0,255,65,.08);color:var(--green);border:1px solid rgba(0,255,65,.15)}
+.status-err{background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.15)}
+/* Response */
+.response-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem;flex:1;min-height:180px;overflow:auto}
+.response-box pre{font-family:var(--mono);font-size:.8rem;white-space:pre-wrap;word-break:break-all;line-height:1.6;color:var(--text2)}
+/* Flag Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border:2px solid var(--green);border-radius:16px;padding:2.5rem;text-align:center;max-width:480px;width:90%;box-shadow:0 0 60px rgba(0,255,65,.15)}
+.modal h2{color:var(--green);font-size:1.5rem;margin-bottom:.75rem}
+.modal .flag{font-family:var(--mono);font-size:1.1rem;color:var(--amber);background:var(--bg);padding:.75rem 1rem;border-radius:8px;margin:.75rem 0;user-select:all;word-break:break-all}
+.modal button{margin-top:1rem;padding:.55rem 1.5rem;background:var(--green);color:#000;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:.85rem}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <a href="/">← Back</a>
+  <span class="title">Challenge 1 — The IDOR / BOLA</span>
+  <span class="badge">Level 1</span>
+</nav>
+
+<div class="main">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div>
+      <div class="section-title">Objective</div>
+      <div class="box">
+        <p>The user dashboard fetches profile data via <code style="color:var(--cyan)">GET /api/v2/user/{user_id}</code>. Access the <strong>admin</strong> user's profile to capture the flag hidden in their <code style="color:var(--cyan)">secret_note</code>.</p>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Test Credentials</div>
+      <div class="box">
+        <p class="creds">john.doe / password123</p>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Vulnerability</div>
+      <div class="box">
+        <p><strong>Broken Object Level Authorization (BOLA)</strong> — The API checks if you're logged in, but never checks if the requested resource belongs to you.</p>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Hints</div>
+      <button class="hint-btn" onclick="toggleHint(this,1)">▸ Hint 1</button>
+      <div class="hint-text" id="h1">The API uses your <code>user_id</code> in the URL path to decide which profile to return…</div>
+      <button class="hint-btn" onclick="toggleHint(this,2)">▸ Hint 2</button>
+      <div class="hint-text" id="h2">What happens if you replace your own user_id with a different number?</div>
+      <button class="hint-btn" onclick="toggleHint(this,3)">▸ Hint 3</button>
+      <div class="hint-text" id="h3">Admin accounts are typically the first created. Try <code>GET /api/v2/user/1</code> with your own Bearer token.</div>
+    </div>
+  </aside>
+
+  <!-- ── Action Panel ── -->
+  <div class="panel">
+
+    <div>
+      <h3>1 &middot; Authenticate</h3>
+      <div class="form-row">
+        <input type="text" id="username" placeholder="Username" value="john.doe">
+        <input type="password" id="password" placeholder="Password" value="password123">
+        <button class="btn btn-primary" onclick="doLogin()">Login</button>
+      </div>
+      <div id="auth-status"></div>
+    </div>
+
+    <div>
+      <h3>2 &middot; Fetch User Profile</h3>
+      <div class="url-bar">
+        <span class="method-tag">GET</span>
+        <input type="text" id="url-input" value="/api/v2/user/2">
+        <button class="btn btn-send" onclick="fetchProfile()">Send</button>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column">
+      <h3>Response</h3>
+      <div class="response-box" style="margin-top:.5rem">
+        <pre id="response">// Response will appear here after you send a request…</pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Flag Modal -->
+<div class="modal-overlay" id="flag-modal">
+  <div class="modal">
+    <h2>FLAG CAPTURED!</h2>
+    <p>You exploited <strong>Broken Object Level Authorization</strong>.</p>
+    <div class="flag" id="flag-value"></div>
+    <button onclick="document.getElementById('flag-modal').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<script>
+let TOKEN = '';
+
+async function doLogin() {
+  const user = document.getElementById('username').value;
+  const pass = document.getElementById('password').value;
+  const status = document.getElementById('auth-status');
+  try {
+    const r = await fetch('/api/v2/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username: user, password: pass})
+    });
+    const d = await r.json();
+    if (r.ok) {
+      TOKEN = d.access_token;
+      // Decode JWT to find our user_id
+      const payload = JSON.parse(atob(TOKEN.split('.')[1]));
+      status.innerHTML = `<div class="status-msg status-ok">Logged in as <b>${user}</b> (user_id: ${payload.sub})</div>`;
+      document.getElementById('url-input').value = `/api/v2/user/${payload.sub}`;
+    } else {
+      status.innerHTML = `<div class="status-msg status-err">${d.detail}</div>`;
+    }
+  } catch(e) {
+    status.innerHTML = `<div class="status-msg status-err">Network error</div>`;
+  }
+}
+
+async function fetchProfile() {
+  if (!TOKEN) { alert('Please log in first.'); return; }
+  const url = document.getElementById('url-input').value;
+  const out = document.getElementById('response');
+  try {
+    const r = await fetch(url, {headers: {'Authorization': 'Bearer ' + TOKEN}});
+    const d = await r.json();
+    out.textContent = JSON.stringify(d, null, 2);
+    // Check for flag
+    if (d.secret_note && d.secret_note.startsWith('FLAG{')) {
+      document.getElementById('flag-value').textContent = d.secret_note;
+      document.getElementById('flag-modal').classList.add('show');
+    }
+  } catch(e) {
+    out.textContent = 'Error: ' + e.message;
+  }
+}
+
+function toggleHint(btn, n) {
+  const el = document.getElementById('h' + n);
+  const showing = el.style.display === 'block';
+  el.style.display = showing ? 'none' : 'block';
+  btn.classList.toggle('revealed', !showing);
+  btn.textContent = (showing ? '▸' : '▾') + ' Hint ' + n;
+}
+</script>
+</body>
+</html>

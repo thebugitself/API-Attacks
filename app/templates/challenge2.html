@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ID-Networkers — Challenge 2: BOPLA</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e17;--bg2:#121825;--bg3:#1a2035;
+  --border:#1e293b;--text:#e2e8f0;--text2:#94a3b8;
+  --green:#00ff41;--cyan:#06b6d4;--red:#ef4444;--amber:#f59e0b;
+  --font:'Segoe UI',-apple-system,system-ui,sans-serif;
+  --mono:'JetBrains Mono','Fira Code','Cascadia Code','Courier New',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+.topbar{display:flex;align-items:center;padding:.9rem 1.5rem;background:var(--bg2);border-bottom:1px solid var(--border);gap:1rem}
+.topbar a{color:var(--cyan);font-size:.85rem;font-weight:600;white-space:nowrap}
+.topbar .title{flex:1;text-align:center;font-weight:700;font-size:1rem;letter-spacing:.5px}
+.topbar .badge{font-size:.65rem;font-weight:700;letter-spacing:1.5px;padding:.25rem .6rem;border-radius:5px;background:rgba(245,158,11,.15);color:var(--amber);text-transform:uppercase}
+.main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 52px)}
+@media(max-width:860px){.main{grid-template-columns:1fr}}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem;overflow-y:auto}
+.section-title{font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2);margin-bottom:.4rem}
+.box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem}
+.box p{color:var(--text2);font-size:.85rem;line-height:1.65}
+.creds{font-family:var(--mono);font-size:.8rem;color:var(--green);user-select:all}
+.hint-btn{display:block;width:100%;margin-top:.4rem;padding:.5rem;font-family:var(--mono);font-size:.78rem;background:var(--bg);border:1px solid var(--border);color:var(--text2);border-radius:6px;cursor:pointer;text-align:left;transition:border-color .2s}
+.hint-btn:hover{border-color:var(--cyan)}
+.hint-btn.revealed{color:var(--amber);border-color:var(--amber)}
+.hint-text{display:none;margin-top:.35rem;padding:.55rem;background:var(--bg);border-radius:6px;font-size:.82rem;color:var(--amber);line-height:1.55}
+.panel{padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem;overflow-y:auto}
+.panel h3{font-size:.9rem;font-weight:700}
+.form-row{display:flex;gap:.5rem;margin-top:.5rem}
+input[type=text],input[type=password]{flex:1;padding:.55rem .75rem;font-family:var(--mono);font-size:.82rem;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:7px;outline:none;transition:border-color .2s}
+input:focus{border-color:var(--cyan)}
+textarea{width:100%;padding:.65rem .75rem;font-family:var(--mono);font-size:.82rem;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:7px;outline:none;resize:vertical;min-height:100px;line-height:1.5;transition:border-color .2s}
+textarea:focus{border-color:var(--cyan)}
+.btn{padding:.55rem 1.1rem;font-family:var(--mono);font-size:.8rem;font-weight:600;border:none;border-radius:7px;cursor:pointer;transition:background .2s,box-shadow .2s}
+.btn-primary{background:var(--green);color:#000}
+.btn-primary:hover{box-shadow:0 0 14px rgba(0,255,65,.25)}
+.btn-send{background:var(--cyan);color:#000}
+.btn-send:hover{box-shadow:0 0 14px rgba(6,182,212,.3)}
+.btn-danger{background:var(--amber);color:#000}
+.btn-danger:hover{box-shadow:0 0 14px rgba(245,158,11,.3)}
+.btn-row{display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap}
+.status-msg{font-family:var(--mono);font-size:.8rem;padding:.5rem .75rem;border-radius:7px;margin-top:.4rem}
+.status-ok{background:rgba(0,255,65,.08);color:var(--green);border:1px solid rgba(0,255,65,.15)}
+.status-err{background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.15)}
+.status-warn{background:rgba(245,158,11,.08);color:var(--amber);border:1px solid rgba(245,158,11,.15)}
+.response-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem;flex:1;min-height:140px;overflow:auto}
+.response-box pre{font-family:var(--mono);font-size:.8rem;white-space:pre-wrap;word-break:break-all;line-height:1.6;color:var(--text2)}
+.profile-card{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .8rem;font-size:.82rem;font-family:var(--mono)}
+.profile-card .label{color:var(--text2)}
+.profile-card .val{color:var(--text)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border:2px solid var(--green);border-radius:16px;padding:2.5rem;text-align:center;max-width:480px;width:90%;box-shadow:0 0 60px rgba(0,255,65,.15)}
+.modal h2{color:var(--green);font-size:1.5rem;margin-bottom:.75rem}
+.modal .flag{font-family:var(--mono);font-size:1.1rem;color:var(--amber);background:var(--bg);padding:.75rem 1rem;border-radius:8px;margin:.75rem 0;user-select:all;word-break:break-all}
+.modal button{margin-top:1rem;padding:.55rem 1.5rem;background:var(--green);color:#000;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:.85rem}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <a href="/">← Back</a>
+  <span class="title">Challenge 2 — The Property Injector (BOPLA)</span>
+  <span class="badge">Level 2</span>
+</nav>
+
+<div class="main">
+  <aside class="sidebar">
+    <div>
+      <div class="section-title">Objective</div>
+      <div class="box">
+        <p>The profile update endpoint <code style="color:var(--cyan)">PATCH /api/v2/user/me</code> maps your JSON body directly to the database. Inject the right properties to escalate your privileges and access <code style="color:var(--cyan)">GET /api/v2/admin/flag</code>.</p>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Test Credentials</div>
+      <div class="box">
+        <p class="creds">john.doe / password123</p>
+        <p style="margin-top:.5rem;font-size:.78rem;color:var(--text2)">Or register a new account below.</p>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Vulnerability</div>
+      <div class="box">
+        <p><strong>Broken Object Property Level Authorization (BOPLA)</strong> — Also known as <em>Mass Assignment</em>. The API blindly applies incoming fields to the user model without proper allowlist filtering.</p>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Hints</div>
+      <button class="hint-btn" onclick="toggleHint(this,1)">▸ Hint 1</button>
+      <div class="hint-text" id="h1">Look at the fields returned when you fetch your own profile. Some of them determine your access level…</div>
+      <button class="hint-btn" onclick="toggleHint(this,2)">▸ Hint 2</button>
+      <div class="hint-text" id="h2">The PATCH endpoint accepts a JSON body. What if you include fields that aren't shown in the update form?</div>
+      <button class="hint-btn" onclick="toggleHint(this,3)">▸ Hint 3</button>
+      <div class="hint-text" id="h3">Try sending <code>{"role": "admin", "is_admin": true}</code> in the PATCH body, then access the admin flag endpoint.</div>
+    </div>
+  </aside>
+
+  <div class="panel">
+
+    <!-- Step 1: Auth -->
+    <div>
+      <h3>1 &middot; Authenticate</h3>
+      <div class="form-row">
+        <input type="text" id="username" placeholder="Username" value="john.doe">
+        <input type="password" id="password" placeholder="Password" value="password123">
+        <button class="btn btn-primary" onclick="doLogin()">Login</button>
+      </div>
+      <div id="auth-status"></div>
+    </div>
+
+    <!-- Step 2: View Profile -->
+    <div>
+      <h3>2 &middot; Your Current Profile</h3>
+      <div id="profile-area" class="box" style="margin-top:.5rem">
+        <p style="color:var(--text2);font-size:.82rem">Log in to view your profile.</p>
+      </div>
+    </div>
+
+    <!-- Step 3: Update Profile -->
+    <div>
+      <h3>3 &middot; Update Profile (PATCH /api/v2/user/me)</h3>
+      <textarea id="patch-body">{
+  "bio": "Updated bio"
+}</textarea>
+      <div class="btn-row">
+        <button class="btn btn-send" onclick="doPatch()">Send PATCH</button>
+        <button class="btn btn-danger" onclick="tryAdminFlag()">Try /admin/flag</button>
+      </div>
+    </div>
+
+    <!-- Response -->
+    <div style="flex:1;display:flex;flex-direction:column">
+      <h3>Response</h3>
+      <div class="response-box" style="margin-top:.5rem">
+        <pre id="response">// Responses will appear here…</pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Flag Modal -->
+<div class="modal-overlay" id="flag-modal">
+  <div class="modal">
+    <h2>FLAG CAPTURED!</h2>
+    <p>You exploited <strong>Broken Object Property Level Authorization</strong>.</p>
+    <div class="flag" id="flag-value"></div>
+    <button onclick="document.getElementById('flag-modal').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<script>
+let TOKEN = '';
+
+function setResponse(text) {
+  document.getElementById('response').textContent = text;
+}
+
+async function doLogin() {
+  const user = document.getElementById('username').value;
+  const pass = document.getElementById('password').value;
+  const status = document.getElementById('auth-status');
+  try {
+    const r = await fetch('/api/v2/auth/login', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username: user, password: pass})
+    });
+    const d = await r.json();
+    if (r.ok) {
+      TOKEN = d.access_token;
+      status.innerHTML = `<div class="status-msg status-ok">Logged in as <b>${user}</b></div>`;
+      loadProfile();
+    } else {
+      status.innerHTML = `<div class="status-msg status-err">${d.detail}</div>`;
+    }
+  } catch(e) {
+    status.innerHTML = `<div class="status-msg status-err">Network error</div>`;
+  }
+}
+
+async function loadProfile() {
+  if (!TOKEN) return;
+  try {
+    const r = await fetch('/api/v2/user/me', {headers: {'Authorization': 'Bearer ' + TOKEN}});
+    const d = await r.json();
+    const area = document.getElementById('profile-area');
+    area.innerHTML = `<div class="profile-card">
+      <span class="label">id:</span><span class="val">${d.id}</span>
+      <span class="label">username:</span><span class="val">${d.username}</span>
+      <span class="label">email:</span><span class="val">${d.email}</span>
+      <span class="label">bio:</span><span class="val">${d.bio || '—'}</span>
+      <span class="label">role:</span><span class="val" style="color:${d.role==='admin'?'var(--green)':'var(--text)'}">${d.role}</span>
+      <span class="label">is_admin:</span><span class="val" style="color:${d.is_admin?'var(--green)':'var(--text)'}">${d.is_admin}</span>
+    </div>`;
+  } catch(e) { /* ignore */ }
+}
+
+async function doPatch() {
+  if (!TOKEN) { alert('Please log in first.'); return; }
+  let body;
+  try {
+    body = JSON.parse(document.getElementById('patch-body').value);
+  } catch(e) { setResponse('Invalid JSON: ' + e.message); return; }
+  try {
+    const r = await fetch('/api/v2/user/me', {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TOKEN},
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    setResponse(JSON.stringify(d, null, 2));
+    loadProfile(); // refresh sidebar
+  } catch(e) {
+    setResponse('Error: ' + e.message);
+  }
+}
+
+async function tryAdminFlag() {
+  if (!TOKEN) { alert('Please log in first.'); return; }
+  try {
+    const r = await fetch('/api/v2/admin/flag', {
+      headers: {'Authorization': 'Bearer ' + TOKEN}
+    });
+    const d = await r.json();
+    setResponse(JSON.stringify(d, null, 2));
+    if (d.flag) {
+      document.getElementById('flag-value').textContent = d.flag;
+      document.getElementById('flag-modal').classList.add('show');
+    }
+  } catch(e) {
+    setResponse('Error: ' + e.message);
+  }
+}
+
+function toggleHint(btn, n) {
+  const el = document.getElementById('h' + n);
+  const showing = el.style.display === 'block';
+  el.style.display = showing ? 'none' : 'block';
+  btn.classList.toggle('revealed', !showing);
+  btn.textContent = (showing ? '▸' : '▾') + ' Hint ' + n;
+}
+</script>
+</body>
+</html>

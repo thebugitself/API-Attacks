@@ -1,0 +1,9 @@
+services:
+  id-networkers:
+    build: .
+    container_name: id-networkers-lab
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+    restart: unless-stopped
